@@ -1,0 +1,96 @@
+# Runs once in a repo created from this template with GitHub's "Use this template":
+# renders the cookiecutter template and opens a PR with the generated project, so the
+# protected default branch only ever changes through a PR.
+#
+# The job runs third-party code, so it uses only the built-in GITHUB_TOKEN, which covers just
+# this repo and expires when the job ends. That token can't change .github/workflows, so the
+# template's workflows stay in the new repo. They do nothing there and can be deleted by hand.
+name: Initialize from template
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  init:
+    if: >-
+      github.repository != 'outliers-capital/research-template' &&
+      (github.run_number == 1 || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: initialize
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Check whether the repo still needs initializing
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Without credentials, ls-remote fails in a private repo, as if there were no branch.
+          gh auth setup-git
+          if [ ! -f cookiecutter.json ]; then
+            echo "Already initialized (no cookiecutter.json); nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "Branch '$BRANCH' already exists; merge or delete it first."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up uv
+        if: steps.check.outputs.skip == 'false'
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+
+      - name: Render the template
+        if: steps.check.outputs.skip == 'false'
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          DESCRIPTION: ${{ github.event.repository.description }}
+          AUTHOR: ${{ github.actor }}
+        run: |
+          uv run --script .github/scripts/init_from_template.py \
+            --repo-name "$REPO_NAME" --description "$DESCRIPTION" --author "$AUTHOR" \
+            --keep .github/workflows
+
+      - name: Push the branch and open a PR
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -m "Initialize project from research-template"
+          git push -u origin "$BRANCH"
+
+          note="
+
+          The template workflows in \`.github/workflows/\` were kept (the default token cannot change workflow files). They do nothing here; delete them whenever you like."
+          body="Generated from [research-template](https://github.com/outliers-capital/research-template).
+
+          After merging, clone this repo next to your \`quant\` checkout, then:
+
+          \`\`\`bash
+          cp .env.example .env      # fill in MONGODB_URI
+          make create_environment
+          make requirements
+          \`\`\`
+
+          Check \`author_name\` and \`description\` in \`pyproject.toml\` before merging.${note}"
+
+          if ! gh pr create --base "$BASE" --head "$BRANCH" \
+               --title "Initialize project from research-template" --body "$body"; then
+            echo "::warning::Could not open the PR (is 'Allow GitHub Actions to create and approve pull requests' enabled?). Open it by hand: ${{ github.server_url }}/${{ github.repository }}/compare/${BASE}...${BRANCH}"
+          fi

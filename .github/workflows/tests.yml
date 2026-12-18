@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "README.md"
+  pull_request:
+    branches: [master]
+    paths-ignore:
+      - "README.md"
+  workflow_dispatch:
+
+jobs:
+  tests:
+    # Template CI only; skipped in repos created from the template.
+    if: github.repository == 'outliers-capital/research-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Test the template
+        run: make test
