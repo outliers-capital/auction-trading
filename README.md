@@ -1,95 +1,95 @@
-# research-template
+# auction-trading
 
-A minimal [cookiecutter](https://cookiecutter.readthedocs.io/) template for quant research at
-Outliers Capital. Generated projects depend on [`quant`](https://github.com/outliers-capital/quant)
-(cloned next to the repo), use uv and ruff, and keep raw data in quant's data folder.
+Develop algorithms to monetize auctions
 
-A repo holds one or more **studies**. Each study is one question, in `studies/<study>/`, with
-its `IDEA.md`, a human-only `LOG.md` and numbered `experiments/NNN-name/` folders, each with
-a tracked `reports/` and a git-ignored `outputs/` (except its `run.json`). `METHOD.md`,
-`GLOSSARY.md` and `ARCHIVE.md` are shared by all studies. See the generated `README.md` for
-the full layout.
+## Studies
 
-A project can be **standalone** (its own repo) or **embedded** (the `research/` folder of a
-strategy repo). The layout is the same.
+One row per study. Keep it current; details are in each study's `IDEA.md`.
 
-Forked from [cookiecutter-data-science](https://github.com/drivendataorg/cookiecutter-data-science)
-by DrivenData and cut down to the essentials. Original license (MIT) preserved in `LICENSE`.
+| Study | Question | Status | Exploration period | Test period |
+|-------|----------|--------|--------------------|-------------|
 
-## Usage
+<!--
+| [momentum](studies/momentum/IDEA.md) | Does the first bar predict the rest of the day? | exploring | 2024-01 to 2025-06 | 2025-07 to 2025-12 |
+-->
 
-Project names must follow the rules in [Project names](#project-names).
+## Start here
 
-### On GitHub (recommended for a standalone project)
+1. `METHOD.md`: how we do research
+2. `studies/`: one folder per question. Each one has:
+   - `IDEA.md`: hypothesis, definitions, data splits, where it stands, references
+   - `LOG.md`: the researcher's notebook, written by humans only
+   - `experiments/`: code and reports, by number
+3. `GLOSSARY.md`: project-specific terms
+4. `ARCHIVE.md`: directions that were dropped, and why
 
-1. Click **Use this template** → **Create a new repository** in `outliers-capital`. The repo
-   name becomes the project name. The description is used too.
-2. The **Initialize from template** workflow renders the project and opens a PR
-   (`initialize` branch). Review it, especially `author_name`, and merge it.
-3. Clone the repo next to your `quant/` checkout, then `cp .env.example .env` and follow the
-   generated README.
+## Setup
 
-If the workflow didn't run, start it from the repo's **Actions** tab. It can open the PR only if the
-org setting *Allow GitHub Actions to create and approve pull requests* is on. Otherwise, it pushes the
-branch and prints a link to open the PR by hand.
+This project expects [`quant`](https://github.com/outliers-capital/quant) to be cloned **next to it**:
 
-The template's workflows stay in the new repo, because the workflow's token can't change workflow
-files. They do nothing there, and you can delete them by hand.
-
-### Locally with cookiecutter
-
-Run it from the folder that contains your `quant/` checkout:
-
-```bash
-cd ~/<path-to-your-repos-folder>
-uvx --python 3.11 cookiecutter git@github.com:outliers-capital/research-template.git
+```text
+repos/
+├── quant/
+└── auction-trading/
 ```
 
-Keep the default `placement`, `standalone`. See the generated project's `README.md` for setup.
-Pin a version with `--checkout <tag>`.
-
-### Inside a strategy repo
-
-The strategy repo must be cloned next to `quant/` and have no `research/` at its root. Run
-cookiecutter from that root:
+`quant` is a C++ extension and needs a compiler (Xcode CLT / clang on macOS). Then:
 
 ```bash
-cd ~/<path-to-your-repos-folder>/<strategy>
-git switch main && git switch -c chore/research-template
-uvx --python 3.11 cookiecutter git@github.com:outliers-capital/research-template.git
-# project_name: <strategy>, placement: embedded
+make create_environment   # uv venv
+make requirements         # installs the dependencies, then builds quant from source
 ```
 
-This creates `research/`, with its own environment, and writes nothing outside it. For a strategy
-called `My Strategy`, the package is `my_strategy_research` and raw data goes to
-`~/Documents/Outliers/data/research/my-strategy`. Then follow the setup in `research/README.md`.
+Put your `MONGODB_URI` in `.env` (ask the dev lead).
 
-- **Existing `research/` folder:** cookiecutter stops rather than overwrite it. Ignored or
-  untracked files from another branch survive a `git switch`, so check that the folder is gone
-  first, or use a clean worktree next to `quant/`.
-- **`LOG.md` hook:** Claude Code reads the settings of the folder where the session starts, so
-  the hook in `research/.claude/settings.json` doesn't apply from the strategy's root. To have it
-  there too, add it to the `.claude/settings.json` at the root, keeping what that file already
-  has. It blocks Claude's edit tools on any file named `LOG.md`, but not shell commands.
-- **`.env`:** research uses the one at the strategy's root, so both share the same `MONGODB_URI` and
-  `OUTLIERS_DATA_DIR`. The strategy's `.gitignore` must cover it.
-- **Ignore rules:** the strategy's `.gitignore` also applies inside `research/`. Reports and
-  `run.json` are tracked anyway. If it hides anything else, such as `*.toml`, fix it there.
-- **Shared files:** studies on parallel branches will sometimes conflict in the index of
-  `README.md`, `ARCHIVE.md` and `GLOSSARY.md`. These are small, line-by-line conflicts.
+After a `git pull` in `quant` that touches `cpp/`, or after adding or moving modules there, run
+`make rebuild_quant`.
 
-### Project names
+To use `features` too, see the commented lines in `pyproject.toml`. `make requirements` and
+`make rebuild_quant` then build it as well. It doesn't compile on macOS: it needs GCC 13 or later.
 
-The name of the Python package comes from the project name: `My Strategy` becomes `my_strategy`, or
-`my_strategy_research` in an embedded project. A project name must start with a letter and have only
-unaccented letters, digits, spaces, `-` and `_`. Standalone projects can't be called `quant`,
-`features`, a Python keyword, or the name of a standard library module, such as `signal`, or of a
-direct dependency of `quant` or the template, such as `holidays`. Other names stop the generation
-with an error. On GitHub, the workflow fails and opens no PR: rename the repo and run the workflow
-again from the **Actions** tab.
+## Data
 
-## Developing the template
+All data is git-ignored.
+
+- **raw:** `~/Documents/Outliers/data/research/auction-trading` (outside the repo; override the root with `OUTLIERS_DATA_DIR`)
+- **intermediate:** `data/intermediate`
+- **processed:** `data/processed`
+
+## Studies and experiments
 
 ```bash
-make test   # generates projects into a temp dir and runs ruff + their tests
+make study NAME=momentum                              # creates studies/momentum
+make experiment STUDY=momentum NAME=five-minute-bars  # creates .../experiments/001-five-minute-bars
+make run STUDY=momentum E=001                         # runs .../experiments/001-*/run.py
+```
+
+`STUDY` can be left out while there is only one study. If several experiments share a number, pass
+the full folder name: `E=001-five-minute-bars`.
+
+See `METHOD.md` for the conventions.
+
+## Code layout
+
+```text
+├── CLAUDE.md          <- Rules for AI agents
+├── Makefile           <- Run `make` to list the commands
+├── pyproject.toml     <- Dependencies and ruff configuration
+├── data/
+├── studies/
+│   └── <study>/
+│       ├── IDEA.md
+│       ├── LOG.md
+│       └── experiments/
+│           └── NNN-name/
+│               ├── run.py
+│               ├── config.toml
+│               ├── reports/
+│               └── outputs/
+├── templates/         <- Copied by `make study` and `make experiment`
+├── tests/
+└── auction_trading/
+    ├── config.py      <- Paths and configuration
+    ├── dataset.py     <- Data I/O
+    └── experiment.py  <- Experiment paths, config and run records
 ```

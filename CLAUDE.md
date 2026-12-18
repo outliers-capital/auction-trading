@@ -8,4 +8,4 @@ This is a quant research project, organized in studies. Read `README.md` first, 
 - The `run.py` docstring starts with `Explore:` or `Test:` and states its question.
 - Get paths from `experiment_paths(__file__)`; `outputs/` is git-ignored except `run.json`, `reports/` is tracked.
 - End `run.py` with `finish_run(paths)`.
-- Experiments and studies never import from each other; shared code moves into `{{ cookiecutter.module_name }}/`.
+- Experiments and studies never import from each other; shared code moves into `auction_trading/`.

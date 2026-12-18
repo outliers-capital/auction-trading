@@ -3,11 +3,11 @@ requires = ["flit_core >=3.2,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
-name = "{{ cookiecutter.module_name }}"
+name = "auction_trading"
 version = "0.0.1"
-description = "{{ cookiecutter.description | replace('\\', '\\\\') | replace('"', '\\"') }}"
+description = "Develop algorithms to monetize auctions"
 authors = [
-  { name = "{{ cookiecutter.author_name | replace('\\', '\\\\') | replace('"', '\\"') }}" },
+  { name = "jac-34" },
 ]
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,18 +33,18 @@ no-build-isolation-package = ["quant"]
 
 # Local checkouts: quant/ (and friends) are expected in the folder that holds the repos.
 [tool.uv.sources]
-quant = { path = "{{ cookiecutter.__repos }}/quant", editable = true }
+quant = { path = "../quant", editable = true }
 # To use features, uncomment this and add "features-research" to the dependencies above.
 # It shares nanobind types with quant, so also add it to no-build-isolation-package.
 # Then run `make requirements`.
-# features-research = { path = "{{ cookiecutter.__repos }}/features/research", editable = true }
+# features-research = { path = "../features/research", editable = true }
 
 [tool.ruff]
 line-length = 99
-src = ["{{ cookiecutter.module_name }}"]
+src = ["auction_trading"]
 include = [
     "pyproject.toml",
-    "{{ cookiecutter.module_name }}/**/*.py",
+    "auction_trading/**/*.py",
     "studies/**/*.py",
     "templates/**/*.py",
     "tests/**/*.py",
@@ -54,7 +54,7 @@ include = [
 extend-select = ["I"]  # Add import sorting
 
 [tool.ruff.lint.isort]
-known-first-party = ["{{ cookiecutter.module_name }}"]
+known-first-party = ["auction_trading"]
 force-sort-within-sections = true
 
 [tool.pytest.ini_options]

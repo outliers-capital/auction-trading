@@ -1,6 +1,6 @@
 import tomllib
 
-from {{ cookiecutter.module_name }} import config
+from auction_trading import config
 
 
 def test_quant_root_is_where_pyproject_points():

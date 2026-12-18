@@ -1,7 +1,7 @@
 import json
 import subprocess
 
-from {{ cookiecutter.module_name }}.experiment import (
+from auction_trading.experiment import (
     _NOT_CODE,
     _git,
     _is_dirty,

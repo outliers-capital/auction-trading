@@ -13,7 +13,7 @@ import subprocess
 import tomllib
 from typing import Any
 
-from {{ cookiecutter.module_name }}.config import PROJ_ROOT, QUANT_ROOT
+from auction_trading.config import PROJ_ROOT, QUANT_ROOT
 
 
 @dataclass(frozen=True)

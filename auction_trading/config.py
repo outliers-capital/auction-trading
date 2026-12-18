@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from loguru import logger
 
 PROJ_ROOT = Path(__file__).resolve().parents[1]
-ENV_FILE = PROJ_ROOT{% if cookiecutter.placement == 'embedded' %}.parent{% endif %} / ".env"
+ENV_FILE = PROJ_ROOT / ".env"
 
 # Must run before quant.config is imported, because it reads OUTLIERS_DATA_DIR on import.
 load_dotenv(ENV_FILE)
@@ -16,10 +16,10 @@ from quant.config import DATA_CACHE_DIR
 logger.info(f"PROJ_ROOT path is: {PROJ_ROOT}")
 
 # Checkout of quant (see [tool.uv.sources] in pyproject.toml)
-QUANT_ROOT = (PROJ_ROOT / "{{ cookiecutter.__repos }}" / "quant").resolve()
+QUANT_ROOT = (PROJ_ROOT / ".." / "quant").resolve()
 
 # Names the raw data folder
-PROJECT_NAME = "{{ cookiecutter.__slug }}"
+PROJECT_NAME = "auction-trading"
 
 # Raw (cached) data lives outside the repo: ~/Documents/Outliers/data/research/<research-project>
 # (the root can be moved with the OUTLIERS_DATA_DIR environment variable).

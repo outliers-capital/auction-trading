@@ -6,7 +6,7 @@ Start the first line with `Explore:` or `Test:` (see METHOD.md). Run with
 
 from loguru import logger
 
-from {{ cookiecutter.module_name }}.experiment import (
+from auction_trading.experiment import (
     experiment_paths,
     finish_run,
     load_config,

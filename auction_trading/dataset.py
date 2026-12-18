@@ -10,7 +10,7 @@ from pathlib import Path
 import polars as pl
 from quant.data import LocalStore
 
-from {{ cookiecutter.module_name }}.config import (
+from auction_trading.config import (
     INTERMEDIATE_DATA_DIR,
     PROCESSED_DATA_DIR,
     RAW_DATA_DIR,
